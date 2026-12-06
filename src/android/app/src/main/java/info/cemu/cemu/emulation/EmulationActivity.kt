@@ -156,6 +156,8 @@ class EmulationActivity : AppCompatActivity() {
 
         setFullscreen()
 
+        GameSessionTweaks.useHighestRefreshRate(this)
+
         val gamePath = getGamePath()
 
         setContent {
@@ -195,6 +197,7 @@ class EmulationActivity : AppCompatActivity() {
 
         unregisterReceiver(batteryReceiver)
         inputManager.onPause()
+        GameSessionTweaks.setPlaying(this, playing = false)
     }
 
     override fun onResume() {
@@ -207,6 +210,7 @@ class EmulationActivity : AppCompatActivity() {
             ContextCompat.RECEIVER_NOT_EXPORTED
         )?.let(::onBatteryChanged)
         inputManager.onResume(display.rotation)
+        GameSessionTweaks.setPlaying(this, playing = true)
     }
 
     override fun onDestroy() {
