@@ -68,22 +68,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import info.cemu.cemu.R
+import info.cemu.cemu.common.ui.theme.PureBlack
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.common.ui.wiiu.ButtonGuideItem
 import info.cemu.cemu.common.ui.wiiu.WiiUButtonGuide
 import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
 import kotlinx.coroutines.launch
 
-// colors of the Wii U Menu, it always looks like this regardless of the app theme
-private val MenuBackgroundTop = Color(0xFFF9F9F9)
-private val MenuBackgroundBottom = Color(0xFFDADADA)
-private val MenuStripe = Color(0x0A000000)
+// colors of the Wii U Menu. With the pure black theme the menu is drawn on black, with dark slots and frames
+private fun menuColor(light: Long, black: Long) = Color(if (PureBlack.isEnabled) black else light)
+private val MenuBackgroundTop get() = menuColor(0xFFF9F9F9, 0xFF000000)
+private val MenuBackgroundBottom get() = menuColor(0xFFDADADA, 0xFF000000)
+private val MenuStripe get() = menuColor(0x0A000000, 0x00000000)
 private val MenuSelection = Color(0xFF2EC4F3)
-private val MenuEmptySlot = Color(0x12000000)
-private val MenuEmptySlotEdge = Color(0xB3FFFFFF)
-private val MenuText = Color(0xFF3C3C3C)
-private val MenuArrow = Color(0xFF8C8C8C)
-private val MenuDot = Color(0xFFBDBDBD)
+private val MenuEmptySlot get() = menuColor(0x12000000, 0x12FFFFFF)
+private val MenuEmptySlotEdge get() = menuColor(0xB3FFFFFF, 0x26FFFFFF)
+private val MenuText get() = menuColor(0xFF3C3C3C, 0xFFECEDEF)
+private val MenuArrow get() = menuColor(0xFF8C8C8C, 0xFF8C9098)
+private val MenuDot get() = menuColor(0xFFBDBDBD, 0xFF4A4D53)
+// what was white: the frames of the icons, the name bubble and the round buttons
+private val MenuSurface get() = menuColor(0xFFFFFFFF, 0xFF17191C)
+private val MenuIconPlaceholder get() = menuColor(0xFFEDEDED, 0xFF222428)
 
 private val PageArrowWidth = 56.dp
 private val BubbleSpace = 44.dp
@@ -349,7 +354,7 @@ private fun GameTile(
                 .scale(scale)
                 .size(tileSize)
                 .shadow(elevation = 3.dp, shape = frameShape)
-                .background(Color.White, frameShape)
+                .background(MenuSurface, frameShape)
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) {
@@ -390,7 +395,7 @@ private fun GameTile(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(iconShape)
-                        .background(Color(0xFFEDEDED)),
+                        .background(MenuIconPlaceholder),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -409,7 +414,7 @@ private fun GameTile(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .size(tileSize * 0.24f)
-                        .background(Color.White, CircleShape)
+                        .background(MenuSurface, CircleShape)
                         .padding(tileSize * 0.03f),
                 )
             }
@@ -471,13 +476,13 @@ private fun NameBubble(name: String, modifier: Modifier, maxWidth: Dp) {
             modifier = Modifier
                 .widthIn(max = maxWidth)
                 .shadow(4.dp, RoundedCornerShape(50))
-                .background(Color.White, RoundedCornerShape(50))
+                .background(MenuSurface, RoundedCornerShape(50))
                 .padding(horizontal = 16.dp, vertical = 6.dp),
         )
         Box(
             modifier = Modifier
                 .size(width = 14.dp, height = 8.dp)
-                .background(Color.White, BubbleTailShape)
+                .background(MenuSurface, BubbleTailShape)
         )
     }
 }
@@ -500,7 +505,7 @@ private fun PageArrow(modifier: Modifier, pointsLeft: Boolean, onClick: () -> Un
             .padding(horizontal = 8.dp)
             .size(40.dp)
             .shadow(3.dp, CircleShape)
-            .background(Color.White, CircleShape)
+            .background(MenuSurface, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

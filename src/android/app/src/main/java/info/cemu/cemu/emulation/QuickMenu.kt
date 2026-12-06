@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import info.cemu.cemu.common.ui.theme.PureBlack
 import info.cemu.cemu.R
 import info.cemu.cemu.common.settings.MAX_MOTION_SENSITIVITY
 import info.cemu.cemu.common.settings.MIN_MOTION_SENSITIVITY
@@ -120,6 +121,20 @@ private val BlackQuickMenuColors = QuickMenuColors(
     focus = Color(0xFF3CC8FF),
 )
 
+// the black look on true black, used while the pure black theme is on
+private val PureBlackQuickMenuColors = QuickMenuColors(
+    background = Color(0xFF000000),
+    stripe = Color(0x00000000),
+    card = Color(0xFF0C0D0F),
+    outline = Color(0xFF26292E),
+    text = Color(0xFFF0F1F3),
+    secondaryText = Color(0xFFA2A7AF),
+    accent = Color(0xFF2CB5EC),
+    onAccent = Color(0xFF04202C),
+    control = Color(0xFF1B1D21),
+    focus = Color(0xFF3CC8FF),
+)
+
 internal val LocalQuickMenuColors = staticCompositionLocalOf { WhiteQuickMenuColors }
 
 private const val DISABLED_ALPHA = 0.45f
@@ -132,7 +147,11 @@ private val PillShape = RoundedCornerShape(50)
 @Composable
 fun QuickMenuSheet(isOpen: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val theme = remember(isOpen) { NativeSettings.getOverlayTheme() }
-    val colors = if (theme == NativeSettings.OverlayTheme.BLACK) BlackQuickMenuColors else WhiteQuickMenuColors
+    val colors = when {
+        PureBlack.isEnabled -> PureBlackQuickMenuColors
+        theme == NativeSettings.OverlayTheme.BLACK -> BlackQuickMenuColors
+        else -> WhiteQuickMenuColors
+    }
     CompositionLocalProvider(
         LocalQuickMenuColors provides colors,
         LocalContentColor provides colors.text,

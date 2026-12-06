@@ -50,7 +50,7 @@ fun WiiUButtonGuide(
         Row(
             modifier = Modifier
                 .shadow(4.dp, GuideShape)
-                .background(Color.White.copy(alpha = 0.96f), GuideShape)
+                .background(WiiUColors.Surface.copy(alpha = 0.96f), GuideShape)
                 .padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),

@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -55,50 +56,80 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.cemu.cemu.R
+import info.cemu.cemu.common.ui.theme.PureBlack
 
-// the light look of the Wii U system setup: white and silver surfaces with a cyan highlight
+// the light look of the Wii U system setup: white and silver surfaces with a cyan highlight. With the pure black
+// theme the same parts are drawn on black, with dark panels and light text, and the cyan highlight stays
 internal object WiiUColors {
+    private val black: Boolean get() = PureBlack.isEnabled
+    private fun pick(light: Long, dark: Long) = Color(if (black) dark else light)
+
     val Accent = Color(0xFF00A9E0)
     val AccentLight = Color(0xFF4FD0F7)
     val AccentDark = Color(0xFF0086BA)
     val AccentGlow = Color(0x6600B4F0)
-    val AccentTint = Color(0xFFE3F6FD)
-    val BackgroundTop = Color(0xFFFFFFFF)
-    val BackgroundBottom = Color(0xFFE2E5E9)
-    val Stripe = Color(0x07000000)
-    val Bar = Color(0xFFF6F7F8)
-    val BarBorder = Color(0xFFD2D5D9)
-    val Card = Color(0xFFFFFFFF)
-    val CardBorder = Color(0xFFD9DCE0)
-    val Text = Color(0xFF3E4044)
-    val TextSecondary = Color(0xFF7A7D82)
-    val ButtonTop = Color(0xFFFFFFFF)
-    val ButtonBottom = Color(0xFFE6E8EA)
-    val ButtonBorder = Color(0xFFC2C5C9)
+    val AccentTint get() = pick(0xFFE3F6FD, 0xFF062330)
+    val BackgroundTop get() = pick(0xFFFFFFFF, 0xFF000000)
+    val BackgroundBottom get() = pick(0xFFE2E5E9, 0xFF000000)
+    val Stripe get() = pick(0x07000000, 0x00000000)
+    val Bar get() = pick(0xFFF6F7F8, 0xFF000000)
+    val BarBorder get() = pick(0xFFD2D5D9, 0xFF22252A)
+    val Card get() = pick(0xFFFFFFFF, 0xFF0C0D0F)
+    val CardBorder get() = pick(0xFFD9DCE0, 0xFF26292E)
+    val Text get() = pick(0xFF3E4044, 0xFFECEDEF)
+    val TextSecondary get() = pick(0xFF7A7D82, 0xFF9DA1A8)
+    val ButtonTop get() = pick(0xFFFFFFFF, 0xFF1B1D21)
+    val ButtonBottom get() = pick(0xFFE6E8EA, 0xFF111215)
+    val ButtonBorder get() = pick(0xFFC2C5C9, 0xFF383B41)
     val Success = Color(0xFF34B24A)
-    val Inactive = Color(0xFFC9CCD0)
+    val Inactive get() = pick(0xFFC9CCD0, 0xFF3A3D43)
+
+    // what was plain white in the light look: radios, chips, the button guide and the frames of game icons
+    val Surface get() = pick(0xFFFFFFFF, 0xFF17191C)
+    val SurfaceVariant get() = pick(0xFFEDEDED, 0xFF222428)
 }
 
-private val WiiUColorScheme = lightColorScheme(
-    primary = WiiUColors.Accent,
-    onPrimary = Color.White,
-    primaryContainer = WiiUColors.AccentTint,
-    onPrimaryContainer = WiiUColors.AccentDark,
-    secondary = WiiUColors.Accent,
-    secondaryContainer = WiiUColors.AccentTint,
-    tertiary = WiiUColors.Accent,
-    background = WiiUColors.BackgroundTop,
-    onBackground = WiiUColors.Text,
-    surface = WiiUColors.Card,
-    onSurface = WiiUColors.Text,
-    onSurfaceVariant = WiiUColors.TextSecondary,
-    surfaceContainerHigh = WiiUColors.Card,
-    outline = WiiUColors.ButtonBorder,
-)
+private fun wiiUColorScheme() = if (PureBlack.isEnabled) {
+    darkColorScheme(
+        primary = WiiUColors.Accent,
+        onPrimary = Color.White,
+        primaryContainer = WiiUColors.AccentTint,
+        onPrimaryContainer = WiiUColors.AccentLight,
+        secondary = WiiUColors.Accent,
+        secondaryContainer = WiiUColors.AccentTint,
+        tertiary = WiiUColors.Accent,
+        background = Color.Black,
+        onBackground = WiiUColors.Text,
+        surface = WiiUColors.Card,
+        onSurface = WiiUColors.Text,
+        onSurfaceVariant = WiiUColors.TextSecondary,
+        surfaceContainer = WiiUColors.Card,
+        surfaceContainerHigh = WiiUColors.Card,
+        surfaceContainerHighest = WiiUColors.Surface,
+        outline = WiiUColors.ButtonBorder,
+    )
+} else {
+    lightColorScheme(
+        primary = WiiUColors.Accent,
+        onPrimary = Color.White,
+        primaryContainer = WiiUColors.AccentTint,
+        onPrimaryContainer = WiiUColors.AccentDark,
+        secondary = WiiUColors.Accent,
+        secondaryContainer = WiiUColors.AccentTint,
+        tertiary = WiiUColors.Accent,
+        background = WiiUColors.BackgroundTop,
+        onBackground = WiiUColors.Text,
+        surface = WiiUColors.Card,
+        onSurface = WiiUColors.Text,
+        onSurfaceVariant = WiiUColors.TextSecondary,
+        surfaceContainerHigh = WiiUColors.Card,
+        outline = WiiUColors.ButtonBorder,
+    )
+}
 
 @Composable
 internal fun WiiUTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = WiiUColorScheme, content = content)
+    MaterialTheme(colorScheme = wiiUColorScheme(), content = content)
 }
 
 // a soft silver gradient with the fine horizontal lines of the Wii U menus
@@ -251,7 +282,7 @@ internal fun WiiURadio(selected: Boolean) {
     Box(
         modifier = Modifier
             .size(26.dp)
-            .background(if (selected) WiiUColors.Accent else Color.White, CircleShape)
+            .background(if (selected) WiiUColors.Accent else WiiUColors.Surface, CircleShape)
             .border(2.dp, if (selected) WiiUColors.AccentDark else WiiUColors.ButtonBorder, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -357,7 +388,7 @@ internal fun WiiUSwitchRow(
 internal fun WiiUChip(label: String, selected: Boolean, onClick: () -> Unit, enabled: Boolean = true) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val background by animateColorAsState(if (selected) WiiUColors.Accent else Color.White, label = "chip")
+    val background by animateColorAsState(if (selected) WiiUColors.Accent else WiiUColors.Surface, label = "chip")
     Row(
         modifier = Modifier
             .alpha(if (enabled) 1f else 0.5f)
@@ -436,7 +467,7 @@ internal fun WiiUBar(top: Boolean, modifier: Modifier = Modifier, content: @Comp
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(if (top) listOf(Color.White, WiiUColors.Bar) else listOf(WiiUColors.Bar, Color.White)))
+            .background(Brush.verticalGradient(if (top) listOf(WiiUColors.BackgroundTop, WiiUColors.Bar) else listOf(WiiUColors.Bar, WiiUColors.BackgroundTop)))
             .drawBehind {
                 val y = if (top) size.height else 0f
                 drawLine(WiiUColors.BarBorder, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
