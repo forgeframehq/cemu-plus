@@ -373,7 +373,8 @@ internal fun WiiUSwitchRow(
                     checkedThumbColor = Color.White,
                     checkedTrackColor = WiiUColors.Accent,
                     checkedBorderColor = WiiUColors.AccentDark,
-                    uncheckedThumbColor = Color.White,
+                    // a white thumb on the dark track glares in the pure black theme
+                    uncheckedThumbColor = if (PureBlack.isEnabled) WiiUColors.TextSecondary else Color.White,
                     uncheckedTrackColor = WiiUColors.Inactive,
                     uncheckedBorderColor = WiiUColors.ButtonBorder,
                 ),
