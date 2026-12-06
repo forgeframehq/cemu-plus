@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.InputStream
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
@@ -42,6 +44,14 @@ enum class DriverInstallStatus {
     Installed,
     AlreadyInstalled,
     ErrorInstalling,
+    ErrorDownloading,
+}
+
+sealed interface DownloadableDriversState {
+    data object Idle : DownloadableDriversState
+    data object Loading : DownloadableDriversState
+    data object Error : DownloadableDriversState
+    data class Loaded(val drivers: List<DownloadableDriver>) : DownloadableDriversState
 }
 
 class CustomDriversViewModel : ViewModel() {
@@ -79,13 +89,26 @@ class CustomDriversViewModel : ViewModel() {
     ) {
         _isDriverInstallInProgress.value = true
         viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val (status, _) = installFromStream { context.contentResolver.openInputStream(driverZipUri) }
+                onInstallFinished(status)
+            } finally {
+                _isDriverInstallInProgress.value = false
+            }
+        }
+    }
+
+    // unpacks a driver package into its own folder and adds it to the list. The installed driver comes back with
+    // the status when it was installed
+    private suspend fun installFromStream(openStream: () -> InputStream?): Pair<DriverInstallStatus, Driver?> =
+        withContext(Dispatchers.IO) {
             val tempDir =
                 Path(NativeActiveSettings.getUserDataPath()).resolve(Uuid.random().toString())
 
             try {
                 tempDir.createDirectories()
 
-                context.contentResolver.openInputStream(driverZipUri)?.use {
+                openStream()?.use {
                     unzip(it, tempDir)
                 }
 
@@ -97,33 +120,77 @@ class CustomDriversViewModel : ViewModel() {
                     || !tempDir.resolve(metadata.libraryName).exists()
                 ) {
                     tempDir.deleteRecursively()
-                    onInstallFinished(DriverInstallStatus.ErrorInstalling)
-                    return@launch
+                    return@withContext DriverInstallStatus.ErrorInstalling to null
                 }
 
-                if (_installedDrivers.value.any { it.metadata == metadata }) {
+                _installedDrivers.value.firstOrNull { it.metadata == metadata }?.let {
                     tempDir.deleteRecursively()
-                    onInstallFinished(DriverInstallStatus.AlreadyInstalled)
-                    return@launch
+                    return@withContext DriverInstallStatus.AlreadyInstalled to it
                 }
 
                 val customDriversDir = getCustomDriversDir()
                 customDriversDir.createDirectories()
                 val driverPath = tempDir.moveTo(customDriversDir.resolve(tempDir.fileName))
 
+                val driver = Driver(
+                    metadata = metadata,
+                    path = driverPath.toString(),
+                )
                 _installedDrivers.value = _installedDrivers.value.toMutableList().apply {
-                    val driver = Driver(
-                        metadata = metadata,
-                        path = driverPath.toString(),
-                    )
                     add(driver)
                     sortBy { it.metadata.name }
                 }
 
-                onInstallFinished(DriverInstallStatus.Installed)
+                DriverInstallStatus.Installed to driver
             } catch (exception: Exception) {
                 tempDir.deleteRecursively()
-                onInstallFinished(DriverInstallStatus.ErrorInstalling)
+                DriverInstallStatus.ErrorInstalling to null
+            }
+        }
+
+    private val driverDownloader = DriverDownloader()
+
+    private val _downloadableDrivers = MutableStateFlow<DownloadableDriversState>(DownloadableDriversState.Idle)
+    val downloadableDrivers = _downloadableDrivers.asStateFlow()
+
+    fun loadDownloadableDrivers() {
+        if (_downloadableDrivers.value is DownloadableDriversState.Loading) return
+        _downloadableDrivers.value = DownloadableDriversState.Loading
+        viewModelScope.launch {
+            val drivers = driverDownloader.fetchDrivers()
+            _downloadableDrivers.value = when {
+                drivers == null -> DownloadableDriversState.Error
+                else -> DownloadableDriversState.Loaded(drivers)
+            }
+        }
+    }
+
+    // downloads the driver, installs it and uses it right away. With no driver given, the recommended one is
+    // looked up first
+    fun downloadAndInstallDriver(
+        downloadableDriver: DownloadableDriver?,
+        onInstallFinished: (DriverInstallStatus, String?) -> Unit,
+    ) {
+        if (_isDriverInstallInProgress.value) return
+        _isDriverInstallInProgress.value = true
+        viewModelScope.launch {
+            try {
+                val driverToDownload = downloadableDriver
+                    ?: driverDownloader.fetchDrivers()?.let { drivers -> drivers.firstOrNull { it.isRecommended } ?: drivers.firstOrNull() }
+                if (driverToDownload == null) {
+                    onInstallFinished(DriverInstallStatus.ErrorDownloading, null)
+                    return@launch
+                }
+                val bytes = driverDownloader.download(driverToDownload)
+                if (bytes == null) {
+                    onInstallFinished(DriverInstallStatus.ErrorDownloading, null)
+                    return@launch
+                }
+                val (status, driver) = installFromStream { bytes.inputStream() }
+                if (driver != null) {
+                    setDriverSelected(_installedDrivers.value.firstOrNull { it.path == driver.path } ?: driver)
+                }
+                onInstallFinished(status, driver?.metadata?.name)
             } finally {
                 _isDriverInstallInProgress.value = false
             }
