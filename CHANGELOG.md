@@ -2,6 +2,20 @@
 
 What changed in each Cemu Plus release. The release page of each version shows its section from this file.
 
+## 0.4.2-odin.1 - 2026-12-06
+
+Cemu Plus Odin, a build for the AYN Odin 2 that installs next to the regular Cemu Plus.
+
+### Pure black theme
+- Every menu is drawn on pure black: the game library, the game settings, the settings screens, the setup wizard and the quick menu. It is on by default, and **Pure black theme** in General settings turns it off
+
+### Turnip drivers in one tap
+- **Get the recommended driver** in Custom drivers downloads the newest Turnip driver, installs it and uses it right away. **Choose another** lists the newest Turnip builds to pick from
+
+### Odin tweaks
+- Games run at the fastest refresh rate of the screen, so frame generation isn't held at 60 Hz
+- Android is told while a game is being played, so game mode and the performance tools of the device keep the speeds up
+
 ## 0.4.2 - 2026-11-18
 
 ### Fixes
