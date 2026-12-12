@@ -175,6 +175,26 @@ jobs:
           mv ./src/android/app/build/outputs/apk/release/*.apk "upload/Cemu-Plus-Odin-${{ steps.version.outputs.version }}.apk"
           ls -la upload
 
+      # Odin build: the APK also goes to the odin-apk branch, so it has a plain download link that needs no sign-in
+      # and no zip: https://github.com/<owner>/<repo>/raw/odin-apk/Cemu-Plus-Odin.apk
+      - name: Publish the APK to the odin-apk branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          APK=$(ls upload/*.apk | head -n 1)
+          ls -la "$APK"
+          mkdir apk-branch
+          cp "$APK" apk-branch/Cemu-Plus-Odin.apk
+          echo "$VERSION $(git rev-parse HEAD)" > apk-branch/VERSION.txt
+          cd apk-branch
+          git init -q -b odin-apk
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Cemu Plus Odin $VERSION"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" odin-apk
+
       - name: Upload artifact
         if: steps.reuse.outputs.found != 'true'
         uses: actions/upload-artifact@v4
