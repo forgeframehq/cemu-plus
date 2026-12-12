@@ -401,7 +401,7 @@ private fun GameIconTile(game: NativeGameTitles.Game, size: Dp) {
         modifier = Modifier
             .size(size)
             .shadow(elevation = 4.dp, shape = frameShape)
-            .background(Color.White, frameShape)
+            .background(WiiUColors.Surface, frameShape)
             .padding(size * 0.05f),
     ) {
         val icon = game.icon
@@ -418,7 +418,7 @@ private fun GameIconTile(game: NativeGameTitles.Game, size: Dp) {
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(iconShape)
-                    .background(Color(0xFFEDEDED)),
+                    .background(WiiUColors.SurfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

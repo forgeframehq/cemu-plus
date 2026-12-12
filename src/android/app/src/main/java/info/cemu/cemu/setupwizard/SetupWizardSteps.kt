@@ -79,7 +79,10 @@ import info.cemu.cemu.settings.input.controller.ControllersViewModel
 import info.cemu.cemu.settings.screenlayout.AlignmentChoices
 import info.cemu.cemu.settings.screenlayout.FallbackSecondScreen
 import info.cemu.cemu.settings.screenlayout.HiddenToolbarPositionChoices
+import info.cemu.cemu.settings.screenlayout.PreviewLabelColor
+import info.cemu.cemu.settings.screenlayout.PreviewLabelSecondaryColor
 import info.cemu.cemu.settings.screenlayout.PreviewPadColor
+import info.cemu.cemu.settings.screenlayout.PreviewTvColor
 import info.cemu.cemu.settings.screenlayout.ToolbarContents
 import info.cemu.cemu.settings.screenlayout.areScreensSwappedEffective
 import info.cemu.cemu.settings.screenlayout.floatingToolbarFraction
@@ -229,7 +232,7 @@ private fun ScreenRoleImage(isGamePad: Boolean, title: String, subtitle: String?
     Box(
         modifier = modifier
             .aspectRatio(WII_U_ASPECT_RATIO)
-            .background(if (isGamePad) PreviewPadColor else Color.White),
+            .background(if (isGamePad) PreviewPadColor else PreviewTvColor),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
@@ -241,13 +244,13 @@ private fun ScreenRoleImage(isGamePad: Boolean, title: String, subtitle: String?
             )
             Text(
                 text = title,
-                color = Color(0xFF202024),
+                color = PreviewLabelColor,
                 fontSize = if (subtitle != null) 44.sp else 15.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
             subtitle?.let {
-                Text(text = it, color = Color(0xFF505058), fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+                Text(text = it, color = PreviewLabelSecondaryColor, fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }

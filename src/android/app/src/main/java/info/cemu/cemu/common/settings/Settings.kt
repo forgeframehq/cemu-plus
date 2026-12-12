@@ -49,6 +49,9 @@ data class GuiSettings(
     val gameGridSize: Int = DEFAULT_GAME_GRID_SIZE,
     // set once the setup wizard is finished or closed, it opens on launch until then
     val isSetupWizardCompleted: Boolean = false,
+    // every menu of the app on a pure black background instead of the white and silver of the Wii U. On by default in
+    // the Odin build, LCD screens show it as deep as they can and it is easy on the eyes in the dark
+    val isPureBlackTheme: Boolean = true,
 )
 
 const val DEFAULT_GAME_GRID_SIZE = 3

@@ -43,6 +43,12 @@ fun GeneralSettingsScreen(
             description = tr("Choose where Cemu stores saves, MLC, settings and cache"),
             onClick = dropUnlessResumed { goToDataStorageSettings() },
         )
+        Toggle(
+            label = tr("Pure black theme"),
+            description = tr("Shows every menu on a pure black background instead of the white Wii U look"),
+            checked = guiSettings.isPureBlackTheme,
+            onCheckedChanged = viewModel::setPureBlackTheme,
+        )
         SingleSelection(
             label = tr("Language"),
             choice = guiSettings.language,

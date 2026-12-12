@@ -15,6 +15,7 @@ on:
   pull_request:
     branches:
       - android-port
+      - odin
   workflow_dispatch:
     inputs:
       version:
@@ -95,7 +96,7 @@ jobs:
             echo "No pull request build of this code, building the APK"
             exit 0
           fi
-          if ! gh run download "$RUN" -R "$GITHUB_REPOSITORY" -p 'Cemu-Plus-*' -D reused; then
+          if ! gh run download "$RUN" -R "$GITHUB_REPOSITORY" -p 'Cemu-Plus-Odin-*' -D reused; then
             echo "Couldn't download the APK of run $RUN, building it instead"
             exit 0
           fi
@@ -105,7 +106,7 @@ jobs:
             exit 0
           fi
           mkdir upload
-          mv "$APK" "upload/Cemu-Plus-$VERSION.apk"
+          mv "$APK" "upload/Cemu-Plus-Odin-$VERSION.apk"
           echo "found=true" >> "$GITHUB_OUTPUT"
           echo "Reusing the APK of $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
 
@@ -155,7 +156,14 @@ jobs:
             echo "Android signing store file has been set up."
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No Android signing store file provided. The APK will be signed with a debug key."
+            # Odin build: without a signing secret, sign with the test key kept in the repository, so every new APK
+            # installs over the last one and keeps the settings and saves. It is not secret, it only keeps the
+            # signature the same from build to build
+            export ANDROID_STORE_FILE=$(pwd)/cemu-plus-odin-test.jks
+            export ANDROID_KEY_STORE_PASSWORD=odintest
+            export ANDROID_KEY_ALIAS=odin
+            echo "No signing secret, using the Odin test key from the repository."
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           fi
 
           ./gradlew assembleRelease
@@ -164,14 +172,34 @@ jobs:
         if: steps.reuse.outputs.found != 'true'
         run: |
           mkdir upload
-          mv ./src/android/app/build/outputs/apk/release/*.apk "upload/Cemu-Plus-${{ steps.version.outputs.version }}.apk"
+          mv ./src/android/app/build/outputs/apk/release/*.apk "upload/Cemu-Plus-Odin-${{ steps.version.outputs.version }}.apk"
           ls -la upload
+
+      # Odin build: the APK also goes to the odin-apk branch, so it has a plain download link that needs no sign-in
+      # and no zip: https://github.com/<owner>/<repo>/raw/odin-apk/Cemu-Plus-Odin.apk
+      - name: Publish the APK to the odin-apk branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          APK=$(ls upload/*.apk | head -n 1)
+          ls -la "$APK"
+          mkdir apk-branch
+          cp "$APK" apk-branch/Cemu-Plus-Odin.apk
+          echo "$VERSION $(git rev-parse HEAD)" > apk-branch/VERSION.txt
+          cd apk-branch
+          git init -q -b odin-apk
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Cemu Plus Odin $VERSION"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" odin-apk
 
       - name: Upload artifact
         if: steps.reuse.outputs.found != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Cemu-Plus-${{ steps.version.outputs.version }}
+          name: Cemu-Plus-Odin-${{ steps.version.outputs.version }}
           path: upload/*.apk
 
       # the libraries in the APK are stripped, these keep the symbols needed to read the backtraces of crash reports
@@ -208,7 +236,7 @@ jobs:
             CHANGELOG.md > changes.md
 
           {
-            echo "Android build of Cemu Plus, a fork of the Cemu Android port with Lossless Scaling frame generation."
+            echo "Cemu Plus Odin: Cemu Plus tuned for the AYN Odin 2, with a pure black theme and one-tap Turnip drivers. Installs next to the regular Cemu Plus."
             echo
             if [[ -s changes.md ]]; then
               echo "## What's new"
@@ -224,7 +252,7 @@ jobs:
             echo "**Full changelog:** [$PREVIOUS...v$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREVIOUS...v$VERSION)" >> release-notes.md
           fi
 
-          ARGS=(--title "Cemu Plus $VERSION" --notes-file release-notes.md --target "$GITHUB_SHA")
+          ARGS=(--title "Cemu Plus Odin $VERSION" --notes-file release-notes.md --target "$GITHUB_SHA")
           if [[ "$PRERELEASE" == "true" ]]; then ARGS+=(--prerelease); else ARGS+=(--latest); fi
 
           if gh release view "v$VERSION" > /dev/null 2>&1; then

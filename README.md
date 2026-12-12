@@ -1,5 +1,10 @@
 # Cemu Plus (Wii U Emulator for Android)
 
+> **This is Cemu Plus Odin**, a build tuned for the AYN Odin 2. It installs next to the regular Cemu Plus and adds:
+> - a **pure black theme** for every menu (on by default, switch in General settings)
+> - **one-tap Turnip drivers** in Settings → Custom drivers
+> - games at the screen's **fastest refresh rate**, and Android told when a game is being played
+
 [![Build](https://github.com/danielcamilo1/cemu-plus/actions/workflows/android_release.yml/badge.svg)](https://github.com/danielcamilo1/cemu-plus/actions/workflows/android_release.yml)
 [![Latest release](https://img.shields.io/github/v/release/danielcamilo1/cemu-plus?include_prereleases)](https://github.com/danielcamilo1/cemu-plus/releases)
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/danielcamilo)

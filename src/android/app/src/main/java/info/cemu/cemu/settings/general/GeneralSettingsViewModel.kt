@@ -10,6 +10,7 @@ import info.cemu.cemu.common.settings.EmulationSettings
 import info.cemu.cemu.common.settings.GamePadPosition
 import info.cemu.cemu.common.settings.GuiSettings
 import info.cemu.cemu.common.ui.localization.getAvailableLanguages
+import info.cemu.cemu.common.ui.theme.PureBlack
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -59,6 +60,10 @@ class GeneralSettingsViewModel(
                 )
             }
         }
+    }
+
+    fun setPureBlackTheme(enabled: Boolean) {
+        viewModelScope.launch { PureBlack.setEnabled(enabled) }
     }
 
     fun setGamePadPosition(gamePadPosition: GamePadPosition) {

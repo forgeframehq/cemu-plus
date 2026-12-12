@@ -40,6 +40,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import info.cemu.cemu.common.ui.theme.PureBlack
 import info.cemu.cemu.common.android.display.DisplayUtils
 import info.cemu.cemu.common.android.display.SecondScreenInfo
 import info.cemu.cemu.common.android.display.rememberSecondScreen
@@ -751,9 +752,12 @@ internal class PreviewPaint(
     val floatingAtTop: Boolean,
 )
 
-private val PreviewGameplayColor = Color.White
-internal val PreviewPadColor = Color(0xFFDCDCE2)
-private val PreviewLabelColor = Color(0xFF202024)
+// the TV image white and the GamePad light gray, or dark grays with light labels in the pure black theme
+private val PreviewGameplayColor get() = if (PureBlack.isEnabled) Color(0xFF2C2F35) else Color.White
+internal val PreviewPadColor get() = if (PureBlack.isEnabled) Color(0xFF1C1E22) else Color(0xFFDCDCE2)
+internal val PreviewLabelColor get() = if (PureBlack.isEnabled) Color(0xFFDDDFE3) else Color(0xFF202024)
+internal val PreviewLabelSecondaryColor get() = if (PureBlack.isEnabled) Color(0xFFA0A4AB) else Color(0xFF505058)
+internal val PreviewTvColor get() = PreviewGameplayColor
 
 // toolbarTiles is how many tiles the toolbar is drawn with
 @Composable
